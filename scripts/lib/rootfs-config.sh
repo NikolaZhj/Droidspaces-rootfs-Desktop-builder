@@ -23,6 +23,7 @@ write_rootfs_config() {
         printf '%s\n' '# Droidspaces 推荐配置'
         printf 'enable_anland=%s\nenable_termux_x11=%s\nenable_pulseaudio=%s\n' "$anland" "$x11" "$pulse"
         printf 'allow_userns=%s\nenable_gpu_mode=%s\n' "$userns" "$gpu"
+        printf '%s\n' 'enable_hw_access=1' 'enable_android_storage=1' 'net_mode=nat'
         if [[ "$zh_tz_enabled" == true ]]; then
             printf '%s\n' 'dns_servers=114.114.114.114'
         fi
