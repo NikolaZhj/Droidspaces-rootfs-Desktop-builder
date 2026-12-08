@@ -104,6 +104,25 @@ install_arch() {
         kimageformats plasma-browser-integration libcanberra gstreamer gst-plugins-base gst-plugins-good sound-theme-freedesktop
 }
 
+install_hardware_tools() {
+    local -a packages=(
+        alsa-utils bluez bluez-tools usbutils pciutils evtest v4l-utils libcamera-tools
+        rfkill iw ethtool network-manager udisks2 gvfs cups sane-utils lm-sensors
+        i2c-tools mmc-utils nvme-cli smartmontools device-tree-compiler adb fastboot
+        wpasupplicant modemmanager libmtp-runtime exfatprogs ntfs-3g f2fs-tools
+        btrfs-progs xfsprogs dosfstools parted gdisk gpiod iio-sensor-proxy
+        libinput-tools xinput pavucontrol bluedevil plasma-nm partitionmanager
+        print-manager skanlite kamera
+    )
+    local pkg
+    if ! apt-get install -y --no-install-recommends "${packages[@]}"; then
+        echo "WARN: 批量安装硬件支持包失败，改为逐包安装" >&2
+        for pkg in "${packages[@]}"; do
+            apt-get install -y --no-install-recommends "$pkg" || echo "WARN: 无法安装硬件支持包 $pkg" >&2
+        done
+    fi
+}
+
 install_profile() {
     case "$ID" in
         debian|ubuntu) install_apt ;;
@@ -111,6 +130,9 @@ install_profile() {
         arch|archarm|archlinux) install_arch ;;
         *) echo "KDE 不支持当前发行版：$ID" >&2; return 1 ;;
     esac
+    if [[ "$ID:$VERSION_ID" == "ubuntu:26.04" ]]; then
+        install_hardware_tools
+    fi
 }
 
 case "${1:-install}" in
